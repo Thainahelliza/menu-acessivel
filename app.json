@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Menu Acessível",
+    "slug": "menu-acessivel",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#000000",
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "O Menu Acessível usa a câmera para ler o QR Code do cardápio da mesa." }]
+    ],
+    "android": { "package": "br.eniac.menuacessivel" },
+    "web": { "bundler": "metro", "output": "single" },
+    "experiments": { "baseUrl": "/menu-acessivel/app" }
+  }
+}
