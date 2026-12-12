@@ -143,41 +143,51 @@ export default function App() {
   }
 
   const noInicio = rota.nome === 'inicio';
+  const tituloTela = noInicio ? '' : TITULOS[rota.nome];
+  const fsTopo = Math.min(fs(18), 26);
+  const tituloNaLinha = config.nivelFonte <= 1; // Normal ou Grande
 
   return (
     <ConfigContext.Provider value={valorContexto}>
       <SafeAreaProvider>
         <SafeAreaView style={{ flex: 1, backgroundColor: cores.fundo }}>
           <StatusBar style={cores.barraStatus} />
-          {/* Barra do topo: Voltar, título da tela e atalho para os Ajustes */}
+          {/* Barra do topo: Voltar, título da tela e atalho para os Ajustes.
+              A letra do topo cresce até um limite (26) para os botões nunca saírem da tela.
+              Com letra muito grande, o título desce para uma segunda linha. */}
           <View style={[estilos.topo, { borderBottomColor: cores.borda }]}>
-            {noInicio ? null : (
-              <TouchableOpacity
-                onPress={voltar}
-                accessibilityRole="button"
-                accessibilityLabel="Voltar"
-                style={[estilos.botaoTopo, { borderColor: cores.borda }]}
-              >
-                <Text style={{ color: cores.texto, fontSize: fs(18), fontWeight: '700' }}>‹ Voltar</Text>
-              </TouchableOpacity>
-            )}
-            <Text
-              accessibilityRole="header"
-              numberOfLines={2}
-              style={{ flex: 1, color: cores.texto, fontSize: fs(20), fontWeight: '700', marginHorizontal: 10 }}
-            >
-              {noInicio ? '' : TITULOS[rota.nome]}
-            </Text>
-            {rota.nome === 'ajustes' ? null : (
-              <TouchableOpacity
-                onPress={() => irPara('ajustes')}
-                accessibilityRole="button"
-                accessibilityLabel="Ajustes de letra, cores e voz"
-                style={[estilos.botaoTopo, { borderColor: cores.borda }]}
-              >
-                <Text style={{ color: cores.texto, fontSize: fs(18), fontWeight: '700' }}>Aa Ajustes</Text>
-              </TouchableOpacity>
-            )}
+            <View style={estilos.linhaTopo}>
+              {noInicio ? <View /> : (
+                <TouchableOpacity
+                  onPress={voltar}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar"
+                  style={[estilos.botaoTopo, { borderColor: cores.borda }]}
+                >
+                  <Text style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>‹ Voltar</Text>
+                </TouchableOpacity>
+              )}
+              {tituloNaLinha ? (
+                <Text accessibilityRole="header" numberOfLines={2} style={[estilos.tituloTopo, { color: cores.texto, fontSize: fsTopo }]}>
+                  {tituloTela}
+                </Text>
+              ) : null}
+              {rota.nome === 'ajustes' ? <View /> : (
+                <TouchableOpacity
+                  onPress={() => irPara('ajustes')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Ajustes de letra, cores e voz"
+                  style={[estilos.botaoTopo, { borderColor: cores.borda }]}
+                >
+                  <Text style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>Aa Ajustes</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+            {!tituloNaLinha && tituloTela ? (
+              <Text accessibilityRole="header" style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700', marginTop: 8 }}>
+                {tituloTela}
+              </Text>
+            ) : null}
           </View>
           <View style={{ flex: 1, backgroundColor: cores.fundo }}>{renderizarTela()}</View>
         </SafeAreaView>
@@ -189,12 +199,17 @@ export default function App() {
 const estilos = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   topo: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 3,
   },
+  linhaTopo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  tituloTopo: { flex: 1, fontWeight: '700', textAlign: 'center' },
   botaoTopo: {
     minHeight: 52,
     minWidth: 52,
