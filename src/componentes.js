@@ -106,7 +106,8 @@ export function Etiqueta({ texto }) {
 
 // Barra "A-  tamanho  A+" que aparece no cardápio e nas configurações (RF3).
 export function BarraFonte() {
-  const { config, mudarFonte, nomeEscala, cores } = useConfig();
+  const { config, mudarFonte, nomeEscala, cores, fs } = useConfig();
+  const fsNome = Math.min(fs(18), 26); // o nome do tamanho não cresce além de 26 para caber entre A- e A+
   const noMinimo = config.nivelFonte === 0;
   const noMaximo = config.nivelFonte === 4;
   return (
@@ -120,8 +121,8 @@ export function BarraFonte() {
         estilo={{ minWidth: 72 }}
       />
       <View style={{ flex: 1, alignItems: 'center' }} accessible accessibilityLabel={`Tamanho da letra: ${nomeEscala}`}>
-        <Texto tamanho={16} cor={cores.suave}>Letra</Texto>
-        <Texto tamanho={18} peso="700" estilo={{ textAlign: 'center' }}>{nomeEscala}</Texto>
+        <Texto tamanho={16} cor={cores.suave} estilo={{ fontSize: Math.min(fs(16), 22), lineHeight: Math.min(fs(16), 22) * 1.3 }}>Letra</Texto>
+        <Texto tamanho={18} peso="700" estilo={{ textAlign: 'center', fontSize: fsNome, lineHeight: fsNome * 1.3 }}>{nomeEscala}</Texto>
       </View>
       <Botao
         titulo="A+"

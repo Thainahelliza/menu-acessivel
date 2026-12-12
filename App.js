@@ -15,7 +15,7 @@
  *  4. controla a leitura em voz alta, para só um item falar por vez.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, BackHandler, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -144,8 +144,12 @@ export default function App() {
 
   const noInicio = rota.nome === 'inicio';
   const tituloTela = noInicio ? '' : TITULOS[rota.nome];
-  const fsTopo = Math.min(fs(18), 26);
-  const tituloNaLinha = config.nivelFonte <= 1; // Normal ou Grande
+  // A barra do topo soma o tamanho escolhido no app com o tamanho de fonte do Android
+  // (Configurações > Tela > Tamanho da fonte) e para em 24, para "Voltar" e "Aa Ajustes"
+  // sempre caberem lado a lado. Correção feita depois do teste real no S23 Ultra.
+  const escalaSistema = PixelRatio.getFontScale();
+  const fsTopo = Math.min(fs(18) * escalaSistema, 24);
+  const tituloNaLinha = fs(18) * escalaSistema <= 20; // só cabe na mesma linha com letra pequena
 
   return (
     <ConfigContext.Provider value={valorContexto}>
@@ -164,11 +168,11 @@ export default function App() {
                   accessibilityLabel="Voltar"
                   style={[estilos.botaoTopo, { borderColor: cores.borda }]}
                 >
-                  <Text style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>‹ Voltar</Text>
+                  <Text allowFontScaling={false} style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>‹ Voltar</Text>
                 </TouchableOpacity>
               )}
               {tituloNaLinha ? (
-                <Text accessibilityRole="header" numberOfLines={2} style={[estilos.tituloTopo, { color: cores.texto, fontSize: fsTopo }]}>
+                <Text allowFontScaling={false} accessibilityRole="header" numberOfLines={2} style={[estilos.tituloTopo, { color: cores.texto, fontSize: fsTopo }]}>
                   {tituloTela}
                 </Text>
               ) : null}
@@ -179,12 +183,12 @@ export default function App() {
                   accessibilityLabel="Ajustes de letra, cores e voz"
                   style={[estilos.botaoTopo, { borderColor: cores.borda }]}
                 >
-                  <Text style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>Aa Ajustes</Text>
+                  <Text allowFontScaling={false} style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>Aa Ajustes</Text>
                 </TouchableOpacity>
               )}
             </View>
             {!tituloNaLinha && tituloTela ? (
-              <Text accessibilityRole="header" style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700', marginTop: 8 }}>
+              <Text allowFontScaling={false} accessibilityRole="header" style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700', marginTop: 8 }}>
                 {tituloTela}
               </Text>
             ) : null}

@@ -626,7 +626,8 @@ function Etiqueta({ texto }) {
 
 // Barra "A-  tamanho  A+" que aparece no cardápio e nas configurações (RF3).
 function BarraFonte() {
-  const { config, mudarFonte, nomeEscala, cores } = useConfig();
+  const { config, mudarFonte, nomeEscala, cores, fs } = useConfig();
+  const fsNome = Math.min(fs(18), 26); // o nome do tamanho não cresce além de 26 para caber entre A- e A+
   const noMinimo = config.nivelFonte === 0;
   const noMaximo = config.nivelFonte === 4;
   return (
@@ -640,8 +641,8 @@ function BarraFonte() {
         estilo={{ minWidth: 72 }}
       />
       <View style={{ flex: 1, alignItems: 'center' }} accessible accessibilityLabel={`Tamanho da letra: ${nomeEscala}`}>
-        <Texto tamanho={16} cor={cores.suave}>Letra</Texto>
-        <Texto tamanho={18} peso="700" estilo={{ textAlign: 'center' }}>{nomeEscala}</Texto>
+        <Texto tamanho={16} cor={cores.suave} estilo={{ fontSize: Math.min(fs(16), 22), lineHeight: Math.min(fs(16), 22) * 1.3 }}>Letra</Texto>
+        <Texto tamanho={18} peso="700" estilo={{ textAlign: 'center', fontSize: fsNome, lineHeight: fsNome * 1.3 }}>{nomeEscala}</Texto>
       </View>
       <Botao
         titulo="A+"
@@ -1032,12 +1033,16 @@ function Opcao({ marcada, titulo, onPress, amostra }) {
       <View style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 3, borderColor: cores.texto, alignItems: 'center', justifyContent: 'center' }}>
         {marcada ? <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: cores.texto }} /> : null}
       </View>
-      {amostra ? (
-        <View style={{ backgroundColor: amostra.fundo, borderColor: cores.borda, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 }}>
-          <Text style={{ color: amostra.texto, fontSize: fs(18), fontWeight: '700' }}>Aa</Text>
-        </View>
-      ) : null}
-      <Text style={{ color: cores.texto, fontSize: fs(20), fontWeight: marcada ? '700' : '400', flex: 1 }}>{titulo}</Text>
+      {/* Nome em cima e amostra embaixo: assim o nome ganha a largura toda e
+          "azul-escuro" não quebra no meio da palavra com letra grande (teste no S23). */}
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: cores.texto, fontSize: fs(20), fontWeight: marcada ? '700' : '400' }}>{titulo}</Text>
+        {amostra ? (
+          <View style={{ alignSelf: 'flex-start', marginTop: 6, backgroundColor: amostra.fundo, borderColor: cores.borda, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2 }}>
+            <Text style={{ color: amostra.texto, fontSize: fs(16), fontWeight: '700' }}>Aa</Text>
+          </View>
+        ) : null}
+      </View>
     </TouchableOpacity>
   );
 }
@@ -1231,8 +1236,12 @@ export default function App() {
 
   const noInicio = rota.nome === 'inicio';
   const tituloTela = noInicio ? '' : TITULOS[rota.nome];
-  const fsTopo = Math.min(fs(18), 26);
-  const tituloNaLinha = config.nivelFonte <= 1; // Normal ou Grande
+  // A barra do topo soma o tamanho escolhido no app com o tamanho de fonte do Android
+  // (Configurações > Tela > Tamanho da fonte) e para em 24, para "Voltar" e "Aa Ajustes"
+  // sempre caberem lado a lado. Correção feita depois do teste real no S23 Ultra.
+  const escalaSistema = PixelRatio.getFontScale();
+  const fsTopo = Math.min(fs(18) * escalaSistema, 24);
+  const tituloNaLinha = fs(18) * escalaSistema <= 20; // só cabe na mesma linha com letra pequena
 
   return (
     <ConfigContext.Provider value={valorContexto}>
@@ -1251,11 +1260,11 @@ export default function App() {
                   accessibilityLabel="Voltar"
                   style={[estilos.botaoTopo, { borderColor: cores.borda }]}
                 >
-                  <Text style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>‹ Voltar</Text>
+                  <Text allowFontScaling={false} style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>‹ Voltar</Text>
                 </TouchableOpacity>
               )}
               {tituloNaLinha ? (
-                <Text accessibilityRole="header" numberOfLines={2} style={[estilos.tituloTopo, { color: cores.texto, fontSize: fsTopo }]}>
+                <Text allowFontScaling={false} accessibilityRole="header" numberOfLines={2} style={[estilos.tituloTopo, { color: cores.texto, fontSize: fsTopo }]}>
                   {tituloTela}
                 </Text>
               ) : null}
@@ -1266,12 +1275,12 @@ export default function App() {
                   accessibilityLabel="Ajustes de letra, cores e voz"
                   style={[estilos.botaoTopo, { borderColor: cores.borda }]}
                 >
-                  <Text style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>Aa Ajustes</Text>
+                  <Text allowFontScaling={false} style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700' }}>Aa Ajustes</Text>
                 </TouchableOpacity>
               )}
             </View>
             {!tituloNaLinha && tituloTela ? (
-              <Text accessibilityRole="header" style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700', marginTop: 8 }}>
+              <Text allowFontScaling={false} accessibilityRole="header" style={{ color: cores.texto, fontSize: fsTopo, fontWeight: '700', marginTop: 8 }}>
                 {tituloTela}
               </Text>
             ) : null}

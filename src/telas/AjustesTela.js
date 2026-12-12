@@ -32,12 +32,16 @@ function Opcao({ marcada, titulo, onPress, amostra }) {
       <View style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 3, borderColor: cores.texto, alignItems: 'center', justifyContent: 'center' }}>
         {marcada ? <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: cores.texto }} /> : null}
       </View>
-      {amostra ? (
-        <View style={{ backgroundColor: amostra.fundo, borderColor: cores.borda, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 }}>
-          <Text style={{ color: amostra.texto, fontSize: fs(18), fontWeight: '700' }}>Aa</Text>
-        </View>
-      ) : null}
-      <Text style={{ color: cores.texto, fontSize: fs(20), fontWeight: marcada ? '700' : '400', flex: 1 }}>{titulo}</Text>
+      {/* Nome em cima e amostra embaixo: assim o nome ganha a largura toda e
+          "azul-escuro" não quebra no meio da palavra com letra grande (teste no S23). */}
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: cores.texto, fontSize: fs(20), fontWeight: marcada ? '700' : '400' }}>{titulo}</Text>
+        {amostra ? (
+          <View style={{ alignSelf: 'flex-start', marginTop: 6, backgroundColor: amostra.fundo, borderColor: cores.borda, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2 }}>
+            <Text style={{ color: amostra.texto, fontSize: fs(16), fontWeight: '700' }}>Aa</Text>
+          </View>
+        ) : null}
+      </View>
     </TouchableOpacity>
   );
 }
